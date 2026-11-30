@@ -157,8 +157,8 @@ docker push "$repo:initial"
 
 Resume data-simulator-elt first, so there's raw data to read. Then:
 
-1. Revert the pause PR, which turns the automatic triggers back on (deploy, apply, drift,
-   dashboard).
+1. Revert the pause PRs (#19 and #26), which turn the automatic triggers back on (deploy,
+   apply, drift, dashboard, and the Terraform plan on pull requests).
 2. Apply `shared/registry` (by hand, or [terragrunt-apply](.github/workflows/terragrunt-apply.yml)
    started by hand, which also creates the warehouses), push a first image and create each
    environment's `runner` by hand, as in *Creating the runner from scratch* above.

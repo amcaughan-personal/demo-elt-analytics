@@ -5,12 +5,10 @@ name: terragrunt-plan
 # them after merging.
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "infra/**"
-      - ".tool-versions"
-      - ".github/workflows/terragrunt-plan.yml"
+  # Paused while this project's AWS resources are torn down (see the README): the runner
+  # stacks read data-simulator-elt's raw bucket, which is gone too, so every plan fails.
+  # Runs only when started by hand. Reverting the pause PRs restores the trigger.
+  workflow_dispatch:
 
 permissions:
   contents: read
