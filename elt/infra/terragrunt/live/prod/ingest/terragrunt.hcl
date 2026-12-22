@@ -17,7 +17,7 @@ dependency "raw_zone" {
     bucket_name = "mock-raw-bucket"
     bucket_arn  = "arn:aws:s3:::mock-raw-bucket"
   }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
 
 inputs = {
