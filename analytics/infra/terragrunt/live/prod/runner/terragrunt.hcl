@@ -19,14 +19,14 @@ dependency "warehouse" {
     workgroup_name = "mock"
     database_names = { bronze = "mock_bronze", silver = "mock_silver", gold = "mock_gold" }
   }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
 
 dependency "registry" {
   config_path = "../../shared/registry"
 
   mock_outputs                            = { repository_url = "000000000000.dkr.ecr.us-east-2.amazonaws.com/mock" }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
 
 inputs = {

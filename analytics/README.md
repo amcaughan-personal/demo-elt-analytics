@@ -87,7 +87,7 @@ the ELT's production raw tables.
 | `runner` | the dbt runner: a container Lambda (one run at a time) that runs `dbt source freshness` and `dbt build` daily at 07:30 UTC, allowed to read the ELT's raw zone and write this environment's layers; in prod, an alarm that emails when a run fails |
 | `shared/registry` | one ECR repository for the runner's image, used by both environments (immutable tags, the last two images kept) |
 
-The roles GitHub Actions signs in as live in personal-infra (`github-ci-roles/data-simulator-analytics/`): each environment's deploy role (only that GitHub environment's jobs can assume it; dev's can push the runner image, prod's can only read it) and the dashboard's role (only the `dashboard` environment; it can only query the gold tables). Every IAM role created here carries personal-infra's permissions boundary for this repo.
+The roles GitHub Actions signs in as live in personal-infra (`live/repos/data-simulator-analytics/ci-roles/`): each environment's deploy role (only that GitHub environment's jobs can assume it; dev's can push the runner image, prod's can only read it) and the dashboard's role (only the `dashboard` environment; it can only query the gold tables). Every IAM role created here carries personal-infra's permissions boundary for this repo.
 
 Cost: about $0.30 a month. Athena bills $5/TB scanned with a 10 MB minimum per query, so a
 daily build (~40 queries) in each environment costs about $0.15 a month; the image costs
