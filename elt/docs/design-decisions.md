@@ -144,8 +144,8 @@ and the risky ones are deletes, so those keep a person in the loop. Each CI role
 its job, and all of them are defined in personal-infra, out of this repo's reach:
 
 - The deploy role can update and invoke one function, from that GitHub environment on `main`.
-- The apply role can act only on `data-simulator-elt*` resources, only from the `infra-*`
-  environments. Roles it creates must carry a permissions boundary that caps them at this
+- Dev and prod each have an apply role, which only that `infra-*` environment can use, so a dev
+  apply can't change prod. Each can act only on its environment's resources. Roles it creates must carry a permissions boundary that caps them at this
   repo's logs, buckets and functions, so an apply can't hand out more than it has.
 - The plan role used on pull requests is read-only and can't read data or secrets.
 

@@ -30,7 +30,7 @@ jobs:
       preview_terragrunt_working_dir: infra/terragrunt/live/prod
       preview_title: "Prod plan (applies after approval)"
     secrets:
-      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN }}
+      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN_DEV }}
 
   prod:
     needs: dev
