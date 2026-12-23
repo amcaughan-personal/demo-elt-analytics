@@ -26,7 +26,7 @@ jobs:
       aws_region: us-east-2
       report_title: "Terragrunt apply: shared"
     secrets:
-      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN }}
+      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN_DEV }}
 
   dev:
     needs: shared
@@ -44,7 +44,7 @@ jobs:
       preview_terragrunt_working_dir: infra/terragrunt/live/prod
       preview_title: "Prod plan (applies after approval)"
     secrets:
-      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN }}
+      aws_role_arn: ${{ secrets.APPLY_ROLE_ARN_DEV }}
 
   prod:
     needs: dev

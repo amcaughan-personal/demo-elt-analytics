@@ -22,10 +22,11 @@ locals {
   }
 }
 
-# personal-infra's boundary for this repo's IAM roles (see its github-ci-apply-role module).
+# personal-infra's boundary for this repo's IAM roles, one for dev and one for production (see
+# its github-ci-apply-role module).
 # Every module that creates a role attaches it.
 inputs = {
-  permissions_boundary_name = "github-ci-boundary-data-simulator-analytics"
+  permissions_boundary_name = startswith(path_relative_to_include(), "live/dev/") ? "github-ci-boundary-data-simulator-analytics-dev" : "github-ci-boundary-data-simulator-analytics"
 }
 
 remote_state {
