@@ -5,7 +5,7 @@ Why the analytics side is built the way it is, and what each choice gives up.
 - [dbt on Athena](#dbt-on-athena)
 - [Bronze, silver, gold](#bronze-silver-gold)
 - [One incremental model](#one-incremental-model)
-- [Both environments read production's raw data](#both-environments-read-productions-raw-data)
+- [Each environment reads its own raw data](#each-environment-reads-its-own-raw-data)
 - [dbt runs in a container Lambda](#dbt-runs-in-a-container-lambda)
 - [Tests run with every build; CI only parses](#tests-run-with-every-build-ci-only-parses)
 - [One image, one registry](#one-image-one-registry)
@@ -15,7 +15,7 @@ Why the analytics side is built the way it is, and what each choice gives up.
 
 **Decision:** the models are dbt SQL, run by Athena over S3, with Glue as the catalog.
 
-**Why:** the raw data is already in S3 with Glue tables (data-simulator-elt), so Athena reads
+**Why:** the raw data is already in S3 with Glue tables (the ELT half), so Athena reads
 it where it is. Everything is pay-per-query and costs nothing while idle, and the catalog makes
 every layer queryable by hand too. A warehouse such as Redshift or Snowflake would cost more
 per month than this whole project does in a year.
@@ -54,13 +54,14 @@ since the ELT's routine raw tables reach back only 14 days, that rebuild reads i
 tables: `--full-refresh --vars '{backfill: true}'`. The same switch catches up after a gap
 longer than 14 days; a normal run fails rather than skip those days.
 
-## Both environments read production's raw data
+## Each environment reads its own raw data
 
-**Decision:** dev and prod models both read the ELT's production raw tables; they differ only
-in where they write.
+**Decision:** dev's models read dev's raw tables, and prod's read prod's.
 
-**Why:** that's the usual dbt arrangement: changes are developed and checked on real data. The
-ELT's own dev environment stays its sandbox.
+**Why:** each environment is then the whole pipeline, so a change to a source and to the models
+that use it is tested together in dev before prod sees either. Both environments ingest from the
+same production API, so dev's data is as real as prod's. (While the two halves were separate
+repos, dev's models read production's raw tables instead.)
 
 ## dbt runs in a container Lambda
 

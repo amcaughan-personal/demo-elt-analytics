@@ -1,6 +1,6 @@
 # The dbt runner's Lambda image: AWS's Lambda Python base, dbt and the Athena adapter at the
 # versions in uv.lock (installed with their hashes checked), and the dbt project.
-# Build it with scripts/build-image.sh (from the repo root), which exports the requirements first.
+# Build it with scripts/build-image.sh, which exports the requirements first.
 # checkov:skip=CKV_DOCKER_2:Lambda images have no health check; Lambda manages the container
 # checkov:skip=CKV_DOCKER_3:Lambda runs the image as its own unprivileged user
 FROM public.ecr.aws/lambda/python:3.14@sha256:ada43e932bb0126f892fd935622eaab1199129865d7164ae66a06bcbbd975be0 AS dependencies

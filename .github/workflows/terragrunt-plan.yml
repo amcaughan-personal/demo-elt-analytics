@@ -1,0 +1,31 @@
+name: terragrunt-plan
+
+# Plans every Terragrunt stack on pull requests that touch infrastructure, and comments
+# the changes (addresses and types only; this repo is public). terragrunt-apply applies
+# them after merging.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "elt/src/ingest/sources/**" # each source file defines Glue tables and a schedule
+      - ".tool-versions"
+      - ".github/workflows/terragrunt-plan.yml"
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: terragrunt-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    with:
+      aws_region: us-east-2
+    secrets:
+      aws_role_arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-ci-plan-demo-elt-analytics

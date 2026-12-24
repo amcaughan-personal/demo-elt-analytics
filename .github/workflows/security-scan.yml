@@ -1,0 +1,24 @@
+name: security
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deep_gitleaks:
+        description: "Scan full git history with gitleaks (slower)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/security-scan.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      scan_git_history: ${{ github.event_name == 'pull_request' || inputs.deep_gitleaks }}

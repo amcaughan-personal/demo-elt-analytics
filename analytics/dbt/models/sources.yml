@@ -1,10 +1,10 @@
 sources:
   - name: raw
     description: >
-      The raw tables data-simulator-elt lands from the data-simulator API: rows exactly as the
-      API returned them, timestamps as ISO 8601 strings. Both environments read production's.
+      The raw tables the ELT half lands from the data-simulator API: rows exactly as the
+      API returned them, timestamps as ISO 8601 strings. Each environment reads its own.
     database: awsdatacatalog
-    schema: data_simulator_elt_raw
+    schema: "{{ env_var('DBT_SCHEMA_PREFIX') }}_raw"
     tables:
       - name: transactions
         description: >

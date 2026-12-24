@@ -1,5 +1,5 @@
 [project]
-name = "data-simulator-elt"
+name = "elt"
 version = "0.1.0"
 description = "Pulls the data-simulator API's payments data into S3, hour by hour, for querying with Athena."
 readme = "README.md"

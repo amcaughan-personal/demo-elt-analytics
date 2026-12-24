@@ -30,11 +30,13 @@ The contract check (below) stops both rather than letting bad data through.
 
 ## Extract and load only; transformation lives downstream
 
-**Decision:** this repo lands data and makes it queryable. Cleaning, typing, joining and
-modelling happen in `data-simulator-analytics` with dbt, reading the Glue raw tables.
+**Decision:** this half lands data and makes it queryable. Cleaning, typing, joining and
+modelling happen in the [analytics half](../../analytics) with dbt, reading the Glue raw tables.
 
 **Why:** that's where the line usually falls between a data platform and an analytics team. The
-raw tables are the contract between them, so each side changes on its own schedule.
+raw tables are the contract between them. They share a repo so that a change to both, such as a
+new source and its models, is one pull request, tested together in dev; each still has its own
+code, dependencies and deploys.
 
 ## One file per hour, with a watermark
 

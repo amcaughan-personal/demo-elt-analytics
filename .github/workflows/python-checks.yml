@@ -1,0 +1,20 @@
+name: python-checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  elt:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    with:
+      working_directory: elt
+
+  analytics:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    with:
+      working_directory: analytics

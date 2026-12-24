@@ -11,8 +11,8 @@ set -euo pipefail
 env="$1"
 shift
 case "$env" in
-  dev) name=data-simulator-analytics-dev ;;
-  prod) name=data-simulator-analytics ;;
+  dev) name=demo-elt-analytics-dev ;;
+  prod) name=demo-elt-analytics ;;
   *) echo "usage: $0 dev|prod <dbt arguments>" >&2; exit 2 ;;
 esac
 
