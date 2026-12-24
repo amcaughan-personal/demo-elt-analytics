@@ -9,14 +9,8 @@ name: deploy-analytics
 # personal-infra.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "analytics/dbt/**"
-      - "analytics/runner/**"
-      - "analytics/scripts/**"
-      - "analytics/uv.lock"
-      - ".github/workflows/deploy-analytics.yml"
+  # Paused while this project's AWS resources are torn down (see the README): runs only when
+  # started by hand.
   workflow_dispatch:
 
 permissions:
