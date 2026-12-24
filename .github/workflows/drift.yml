@@ -6,8 +6,8 @@ name: drift
 # and type only (this repo is public).
 
 on:
-  # Paused while this project's AWS resources are torn down (see the README): runs only when
-  # started by hand.
+  schedule:
+    - cron: "20 6 * * *"
   workflow_dispatch:
 
 permissions:

@@ -7,8 +7,12 @@ name: terragrunt-apply
 # repo is public); the run's summary lists the changes by address and type.
 
 on:
-  # Paused while this project's AWS resources are torn down (see the README): runs only when
-  # started by hand.
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "elt/src/ingest/sources/**" # each source file defines Glue tables and a schedule
+      - ".tool-versions"
   workflow_dispatch:
 
 permissions:

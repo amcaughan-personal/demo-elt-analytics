@@ -1,14 +1,17 @@
 name: dashboard
 
-# Publishes the dashboard on GitHub Pages. Paused while this project's AWS resources are torn
-# down (see the README): it shows the last data built, kept in analytics/dashboard/last-data.json,
-# instead of querying production's gold tables every day.
+# Rebuilds the dashboard on GitHub Pages from production's gold tables: every day after the
+# dbt run (07:30 UTC), and whenever the page changes. The refresh job runs in the
+# `dashboard` environment, the only one whose AWS role can query the gold tables.
 
 on:
+  schedule:
+    - cron: "0 8 * * *"
   push:
     branches: [main]
     paths:
       - "analytics/dashboard/**"
+      - "analytics/scripts/export-gold.sh"
       - ".github/workflows/dashboard.yml"
   workflow_dispatch:
 
@@ -22,12 +25,23 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: dashboard
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS as the dashboard's read-only role
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p build/site
-          cp dashboard/index.html build/site/
-          cp dashboard/last-data.json build/site/data.json
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: .tool-versions
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-ci-dashboard-demo-elt-analytics-dashboard
+          aws-region: us-east-2
+          mask-aws-account-id: true
+      - run: scripts/export-gold.sh demo-elt-analytics demo_elt_analytics_gold build/gold
+        working-directory: analytics
+      - run: uv run --no-sync python dashboard/build.py build/gold build/site
         working-directory: analytics
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
