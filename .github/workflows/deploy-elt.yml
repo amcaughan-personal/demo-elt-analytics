@@ -9,8 +9,12 @@ name: deploy-elt
 # personal-infra.
 
 on:
-  # Paused while this project's AWS resources are torn down (see the README): runs only when
-  # started by hand.
+  push:
+    branches: [main]
+    paths:
+      - "elt/src/**"
+      - "elt/scripts/**"
+      - ".github/workflows/deploy-elt.yml"
   workflow_dispatch:
 
 permissions:
