@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payments Dashboard</title>
+  <meta name="description" content="Daily metrics from a synthetic payments business, built by dbt on Athena from data the data-simulator ELT pulls hourly.">
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --border: #e2e2de;
+      --accent: #2f6fdf; --control: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #141416; --surface: #1d1d20; --text: #ececee; --muted: #a0a0a8; --border: #2e2e33; --accent: #7aa7ff; --control: #26262a; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; }
+    h2 { font-size: 1.15rem; margin: 0; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+    .filters {
+      position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center;
+      margin: 20px -16px 0; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    label { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+    select {
+      font: inherit; color: var(--text); background: var(--control); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px;
+    }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+    .wide { grid-column: 1 / -1; }
+    .card-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .tiles-caption { margin: 16px 0 0; }
+    .tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 8px; }
+    .tile .value { font-size: 1.8rem; font-weight: 600; }
+    .chart { width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow-x: auto; }
+    footer { margin-top: 32px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/vega@6.4.0/build/vega.min.js" integrity="sha384-VKdcJr3ZaBIJMbVcopTAI/JEuUkSY6qnwVu9iLuw0DnQ9gQ1JjsfZJhXFQAgNi43" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.5.0/build/vega-lite.min.js" integrity="sha384-pV2l7nzmyxZh02knvUH7N8zvtyCYsYiGt+SsE/emG/dFiBI6G0YJZFZ2FzEX72P3" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@7.3.0/build/vega-embed.min.js" integrity="sha384-Muy1QRxYFeNrA1zShc1KtN4OfipkR/61gt+HWqN57c1Zxu3Oe16TsilsruVVjfKL" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <h1>Payments dashboard</h1>
+  <p class="muted">
+    A synthetic card-payments business: 70 merchants in four categories. Data through
+    <strong id="latest-day">…</strong>; refreshed <span id="built-at">…</span>.
+    Hover over a chart for details; click legend entries to highlight categories, and again to clear.
+  </p>
+
+  <section class="filters" aria-label="Filters for the whole page">
+    <label>Category
+      <select id="category">
+        <option value="all">All categories</option>
+        <option value="grocery">Grocery</option>
+        <option value="restaurant">Restaurant</option>
+        <option value="online">Online</option>
+        <option value="travel">Travel</option>
+      </select>
+    </label>
+    <label>Period
+      <select id="period">
+        <option value="all">All days</option>
+        <option value="14">Last 14 days</option>
+        <option value="7">Last 7 days</option>
+      </select>
+    </label>
+  </section>
+
+  <p class="muted tiles-caption" id="tiles-caption"></p>
+  <section class="tiles" aria-label="Totals for the selected period and category">
+    <div class="card tile"><div class="muted">Transactions</div><div class="value" id="kpi-transactions">…</div></div>
+    <div class="card tile"><div class="muted">Approved value</div><div class="value" id="kpi-approved">…</div></div>
+    <div class="card tile"><div class="muted">Decline rate</div><div class="value" id="kpi-decline">…</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card wide">
+      <div class="card-head">
+        <h2>Per day</h2>
+        <label>Show
+          <select id="daily-metric">
+            <option value="transactions">Transactions</option>
+            <option value="approved_amount">Approved value</option>
+            <option value="average_amount">Average charge</option>
+            <option value="decline_rate">Decline rate</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" id="daily-caption"></p>
+      <div class="chart" id="daily"></div>
+    </div>
+
+    <div class="card wide">
+      <div class="card-head">
+        <h2>An average day</h2>
+        <label>Show
+          <select id="hourly-metric">
+            <option value="average_transactions">Transactions per hour</option>
+            <option value="relative_amount">Spend vs. the category's average</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" id="hourly-caption"></p>
+      <div class="chart" id="hourly"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>Catching card testing</h2>
+      <p class="muted">
+        Fraudsters test stolen cards with tiny charges. A simple rule flags every charge of $1.00
+        or less; the data's labels say which charges really were tests. <strong>Precision</strong>
+        is the share of flagged charges that were tests; <strong>recall</strong> is the share of tests
+        the rule flagged. It never raises a false alarm, but misses the probes above $1. (Across all
+        categories.)
+      </p>
+      <div class="chart" id="card-testing"></div>
+    </div>
+
+    <div class="card wide">
+      <div class="card-head">
+        <h2>Merchants, last 30 days</h2>
+        <label>Sort by
+          <select id="merchant-sort">
+            <option value="approved_amount">Approved value</option>
+            <option value="transactions">Transactions</option>
+            <option value="decline_rate">Decline rate</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" id="merchant-caption"></p>
+      <div class="table-scroll"><table id="merchants"></table></div>
+    </div>
+  </section>
+
+  <footer class="muted">
+    <p>
+      <strong>How it's built.</strong>
+      <a href="https://github.com/amcaughan-personal/data-simulator-api">data-simulator-api</a>
+      generates the data;
+      <a href="https://github.com/amcaughan-personal/data-simulator-elt">data-simulator-elt</a>
+      pulls it into S3 every hour;
+      <a href="https://github.com/amcaughan-personal/data-simulator-analytics">data-simulator-analytics</a>
+      models and tests it with dbt on Athena every day, then rebuilds this page.
+    </p>
+  </footer>
+</main>
+
+<script>
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const whole = new Intl.NumberFormat("en-US");
+  const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+  const $ = (id) => document.getElementById(id);
+
+  const DAILY = {
+    transactions: { title: "Transactions", caption: "Transactions per day.", format: ",.0f" },
+    approved_amount: { title: "Approved value", caption: "Money approved per day.", format: "$,.0f" },
+    average_amount: { title: "Average charge", caption: "The average charge per day.", format: "$,.2f" },
+    decline_rate: { title: "Decline rate", caption: "Declined transactions as a share of all, per day.", format: ".1%" },
+  };
+  const HOURLY = {
+    average_transactions: {
+      title: "Transactions", format: ",.1f",
+      caption: "Transactions in each hour (UTC), averaged over every day so far (the period doesn't apply here).",
+    },
+    relative_amount: {
+      title: "Spend vs. average", format: "+.0%",
+      caption: "The average charge in each hour (UTC, over every day so far), relative to that category's daily average "
+        + "(travel charges are ~20x restaurants', so each category is compared with itself). "
+        + "Restaurant bills peak in the evening.",
+    },
+  };
+
+  // Shared look for every chart: fills its card, follows light/dark mode, one colour per
+  // category, and clicking a legend entry highlights that category.
+  const base = {
+    $schema: "https://vega.github.io/schema/vega-lite/v6.json",
+    width: "container",
+    height: 240,
+    background: null,
+    config: { view: { stroke: null }, legend: { orient: "bottom", title: null }, axis: { grid: true, gridOpacity: 0.3 } },
+  };
+  // Each click on a legend entry adds or removes that category; with none picked, all show.
+  const highlight = [{ name: "pick", select: { type: "point", fields: ["merchant_category"], toggle: "true" }, bind: "legend" }];
+  const categories = { field: "merchant_category", type: "nominal", title: "Category", scale: { scheme: "tableau10" } };
+  const faded = { condition: { param: "pick", value: 1 }, value: 0.15 };
+  // Days are UTC dates; read and label them in UTC, one tick per day at most, so viewers in
+  // other time zones see the same dates.
+  const dayAxis = { field: "day", type: "temporal", timeUnit: "utcyearmonthdate", title: null, axis: { format: "%b %d", tickCount: { interval: "day" } } };
+  const dayTooltip = { field: "day", type: "temporal", timeUnit: "utcyearmonthdate", title: "Day", format: "%a %b %d" };
+
+  function chart(id, spec, values) {
+    return vegaEmbed("#" + id, { ...base, ...spec, data: { values } }, { actions: false, theme: dark ? "dark" : undefined });
+  }
+
+  let tables;
+
+  function selected() {
+    const category = $("category").value;
+    const days = [...new Set(tables.gold_daily_category_metrics.map((row) => row.day))].sort();
+    const period = $("period").value;
+    const firstDay = period === "all" ? days[0] : days[Math.max(0, days.length - Number(period))];
+    const inCategory = (row) => category === "all" || row.merchant_category === category;
+    return { category, firstDay, latest: days.at(-1), inCategory, inPeriod: (row) => row.day >= firstDay };
+  }
+
+  const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const dayName = (day) => shortDate.format(new Date(day + "T00:00:00Z"));
+
+  function showTiles({ category, firstDay, latest, inCategory, inPeriod }) {
+    const rows = tables.gold_daily_category_metrics.filter((row) => inCategory(row) && inPeriod(row));
+    const period = $("period").selectedOptions[0].text;
+    const which = category === "all" ? "all categories" : category;
+    $("tiles-caption").textContent = `${period} (${dayName(firstDay)}–${dayName(latest)}), ${which}:`;
+    const total = (field) => rows.reduce((sum, row) => sum + row[field], 0);
+    $("kpi-transactions").textContent = whole.format(total("transactions"));
+    $("kpi-approved").textContent = money.format(total("approved_amount"));
+    $("kpi-decline").textContent = percent.format(total("declined") / total("transactions"));
+  }
+
+  function showDaily({ inCategory, inPeriod }) {
+    const metric = $("daily-metric").value;
+    const { title, caption, format } = DAILY[metric];
+    $("daily-caption").textContent = caption + " By merchant category.";
+    chart("daily", {
+      params: highlight,
+      mark: { type: "line", point: true },
+      encoding: {
+        x: dayAxis,
+        y: { field: metric, type: "quantitative", title: null, axis: { format } },
+        color: categories,
+        opacity: faded,
+        tooltip: [
+          dayTooltip,
+          { field: "merchant_category", title: "Category" },
+          { field: metric, type: "quantitative", title, format },
+        ],
+      },
+    }, tables.gold_daily_category_metrics.filter((row) => inCategory(row) && inPeriod(row)));
+  }
+
+  function showHourly({ inCategory }) {
+    const metric = $("hourly-metric").value;
+    const { title, caption, format } = HOURLY[metric];
+    $("hourly-caption").textContent = caption;
+    chart("hourly", {
+      params: highlight,
+      transform: [
+        { joinaggregate: [{ op: "mean", field: "average_amount", as: "category_average" }], groupby: ["merchant_category"] },
+        { calculate: "datum.average_amount / datum.category_average - 1", as: "relative_amount" },
+      ],
+      mark: { type: "line", point: { size: 20 } },
+      encoding: {
+        x: { field: "hour_of_day", type: "quantitative", title: "Hour (UTC)", scale: { domain: [0, 23] } },
+        y: { field: metric, type: "quantitative", title: null, axis: { format } },
+        color: categories,
+        opacity: faded,
+        tooltip: [
+          { field: "hour_of_day", title: "Hour (UTC)" },
+          { field: "merchant_category", title: "Category" },
+          { field: metric, type: "quantitative", title, format },
+          { field: "average_amount", type: "quantitative", title: "Average charge", format: "$,.2f" },
+        ],
+      },
+    }, tables.gold_hourly_pattern.filter(inCategory));
+  }
+
+  function showCardTesting({ inPeriod }) {
+    chart("card-testing", {
+      transform: [{ fold: ["precision", "recall"], as: ["measure", "value"] }, { filter: "datum.value !== null" }],
+      mark: { type: "line", point: true },
+      encoding: {
+        x: dayAxis,
+        y: { field: "value", type: "quantitative", title: null, scale: { domain: [0, 1] }, axis: { format: "%" } },
+        color: { field: "measure", type: "nominal", title: null, scale: { range: ["#2f9e6e", "#e07b39"] } },
+        tooltip: [
+          dayTooltip,
+          { field: "measure", title: "Measure" },
+          { field: "value", type: "quantitative", title: "Value", format: ".0%" },
+          { field: "card_testing", title: "Card-testing charges" },
+          { field: "flagged", title: "Flagged by the rule" },
+          { field: "caught", title: "Caught" },
+        ],
+      },
+    }, tables.gold_card_testing.filter(inPeriod));
+  }
+
+  function showMerchants({ category, inCategory }) {
+    const sort = $("merchant-sort").value;
+    const merchants = tables.gold_merchant_performance
+      .filter(inCategory)
+      .sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1))
+      .slice(0, 15);
+    const which = category === "all" ? "merchants" : category + " merchants";
+    $("merchant-caption").textContent = `The 15 ${which} with the highest ${$("merchant-sort").selectedOptions[0].text.toLowerCase()}.`;
+
+    const table = $("merchants");
+    table.innerHTML = "<thead><tr><th>Merchant</th><th>Category</th><th>City</th><th>Risk</th>"
+      + "<th class='number'>Transactions</th><th class='number'>Approved</th><th class='number'>Declined</th></tr></thead>";
+    const body = table.createTBody();
+    for (const m of merchants) {
+      const row = body.insertRow();
+      for (const [text, numeric] of [
+        [m.merchant_id], [m.merchant_category], [m.city], [m.risk_tier],
+        [whole.format(m.transactions), true], [money.format(m.approved_amount), true],
+        [m.decline_rate === null ? "–" : percent.format(m.decline_rate), true],
+      ]) {
+        const cell = row.insertCell();
+        cell.textContent = text;
+        if (numeric) cell.className = "number";
+      }
+    }
+  }
+
+  function render() {
+    const filters = selected();
+    showTiles(filters);
+    showDaily(filters);
+    showHourly(filters);
+    showCardTesting(filters);
+    showMerchants(filters);
+  }
+
+  fetch("data.json").then((response) => response.json()).then((data) => {
+    tables = data.tables;
+    $("built-at").textContent = data.built_at;
+    $("latest-day").textContent = selected().latest;
+    for (const id of ["category", "period", "daily-metric", "hourly-metric", "merchant-sort"]) {
+      $(id).addEventListener("change", render);
+    }
+    render();
+  });
+</script>
+</body>
+</html>

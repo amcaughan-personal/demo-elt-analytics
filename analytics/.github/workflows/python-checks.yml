@@ -1,0 +1,13 @@
+name: python-checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
