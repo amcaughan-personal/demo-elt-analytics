@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
     with:
       aws_region: us-east-2
     secrets:
