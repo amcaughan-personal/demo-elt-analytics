@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   formatting:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/format-check.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    uses: amcaughan-personal/shared-workflows/.github/workflows/format-check.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
     with:
       terraform_modules_dir: infra/terragrunt
       terragrunt_working_dir: infra/terragrunt

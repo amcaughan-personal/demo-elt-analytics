@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   shared:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
     permissions:
       contents: read
       id-token: write # to sign in to AWS as the apply role
@@ -30,7 +30,7 @@ jobs:
 
   dev:
     needs: shared
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
     permissions:
       contents: read
       id-token: write
@@ -48,7 +48,7 @@ jobs:
 
   prod:
     needs: dev
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@13fe741cc6a461bd6523de351a41aac86cc2e464 # v2.12.1
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-apply.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
     permissions:
       contents: read
       id-token: write
