@@ -115,9 +115,9 @@ In a Lambda payload: `{"args": ["build", "--full-refresh", "--vars", "{backfill:
 A backfill lists every raw prefix since the first day once per query, a few cents at most.
 If the raw files themselves are gone, the ELT re-pulls them from the API first (see [its README](../elt/README.md)).
 
-**Creating the runner from scratch** needs an image before the function can exist: apply
-`shared/analytics/registry`, push a first image tagged `initial`, then apply each environment's `runner`
-(by hand: creating the function needs to read the image, which CI's apply role can't).
+**Creating the runner from scratch** needs an image before the function can exist. The first
+[terragrunt-apply](../.github/workflows/terragrunt-apply.yml) creates the registry and stops at the
+runner; push a first image tagged `initial`, then run it again:
 
 ```bash
 repo=$(aws ecr describe-repositories --repository-names demo-elt-analytics-runner \
