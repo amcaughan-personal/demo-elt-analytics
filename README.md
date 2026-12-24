@@ -1,5 +1,9 @@
 # demo-elt-analytics
 
+> **Paused.** The AWS resources are torn down to save cost, so nothing is running and the
+> dashboard shows its last data (24 December 2026). The code, infrastructure and CI are all here;
+> [Resuming](#resuming) brings it back.
+
 A small payments business's data, from an external API to a dashboard, on AWS. It has two
 halves, each self-contained in its own folder:
 
@@ -60,6 +64,18 @@ Most of these call [shared-workflows](https://github.com/amcaughan-personal/shar
 GitHub signs in to AWS without stored keys, using one narrow role per job. The roles are defined in
 [personal-infra](https://github.com/amcaughan-personal/personal-infra), out of this repo's reach,
 along with a permissions boundary that every role created here must carry.
+
+## Resuming
+
+1. Run [terragrunt-apply](.github/workflows/terragrunt-apply.yml) (*Run workflow*). It creates the
+   registry and stops at the dbt runner, which needs an image.
+2. [Push a first image](analytics/README.md#operations) and run it again. It creates dev, then prod
+   once approved.
+3. The hourly ingest lands everything since 1 November 2026, at most 31 days a run. Once it has caught
+   up, build every table from all of it:
+   `analytics/scripts/dbt.sh prod build --full-refresh --vars '{backfill: true}'` (and `dev`).
+4. Revert the commit that paused it (`git log --grep '^Pause'`), which turns the automatic triggers
+   back on. Merging that deploys both halves and rebuilds the dashboard.
 
 ## Development
 
