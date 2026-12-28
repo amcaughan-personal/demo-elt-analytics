@@ -10,11 +10,11 @@ permissions:
 
 jobs:
   elt:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
+    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@76cad2fdbbac6f4e59c60c0be859dbce64309378 # v2.12.3
     with:
       working_directory: elt
 
   analytics:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@2a8a4d59d2db085da4fd1dc60d806a5775916e3c # v2.12.2
+    uses: amcaughan-personal/shared-workflows/.github/workflows/python-checks.yml@76cad2fdbbac6f4e59c60c0be859dbce64309378 # v2.12.3
     with:
       working_directory: analytics
