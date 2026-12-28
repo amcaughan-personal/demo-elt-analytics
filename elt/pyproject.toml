@@ -10,7 +10,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "boto3>=1.45.3",
+    "boto3>=1.45.5",
     "pytest>=8.3",
     "ruff>=0.17.8",
 ]
